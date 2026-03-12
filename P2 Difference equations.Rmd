@@ -1,0 +1,51 @@
+---
+title: "P2 - Difference Equations with Economic Applications"
+output: html_document
+date: "2026-03-12"
+
+---
+```{r}
+library(readxl)
+library(tidyverse)
+
+Data <- read_excel(file.choose())
+Data <- Data[, 1:7]
+```
+
+```{r}
+Data$Y_change <- lag(Data$Y, 1) - lag(Data$Y, 2)
+
+Data <- Data %>%
+  mutate(Y_lag = lag(Y, n = 1),
+         NX = X - IM)
+
+Data_2016 <- Data[73:104, ]
+Data_2016$t <- 1:nrow(Data_2016)
+```
+
+```{r}
+model_C <- lm(C ~ Y_lag, data = Data_2016)
+a <- coef(model_C)[1]
+b <- coef(model_C)[2]
+```
+
+```{r}
+model_I <- lm(I ~ Y_change, data = Data_2016)
+I_A <- coef(model_I)[1]
+v <- coef(model_I)[2]
+```
+
+```{r}
+model_NX <- lm(NX ~ Y_lag, data = Data_2016)
+NX_A <- coef(model_NX)[1]
+m <- coef(model_NX)[2]
+```
+
+```{r}
+model_ln_G <- lm(log(G) ~ t, data = Data_2016)
+ln_G_0 <- coef(model_ln_G)[1]
+ln_one_plus_g <- coef(model_ln_G)[2]
+
+G_0 <- exp(ln_G_0)
+g <- exp(ln_one_plus_g) - 1
+```
